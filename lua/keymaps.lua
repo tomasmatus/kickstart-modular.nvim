@@ -86,3 +86,22 @@ vim.keymap.set('n', '<leader>x', '<cmd>bdelete<CR>', { desc = 'Close buffer' })
 vim.keymap.set({ 'n', 'i', 't' }, '<A-1>', '<cmd>1ToggleTerm direction=horizontal size=24<CR>', { desc = 'Open horizontal terminal' })
 vim.keymap.set({ 'n', 'i', 't' }, '<A-2>', '<cmd>2ToggleTerm direction=vertical size=75<CR>', { desc = 'Open vertical terminal' })
 vim.keymap.set({ 'n', 'i', 't' }, '<A-3>', '<cmd>3ToggleTerm direction=float size=24<CR>', { desc = 'Open vertical terminal' })
+
+-- Toggle virtual lines for diagnostics
+vim.keymap.set('n', '<leader>td', function()
+  local is_enabled = not not vim.diagnostic.config().virtual_lines
+  local new_config;
+  if is_enabled then
+    new_config = false
+  else
+    new_config = {
+      format = function(diagnostic)
+        local code = diagnostic.code == nil and '' or (' [%s]'):format(diagnostic.code)
+        local message = ('%s: %s'):format(diagnostic.source, diagnostic.message)
+        return message .. code
+      end,
+    }
+  end
+
+  vim.diagnostic.config({ virtual_lines = new_config })
+end, { desc = 'Toggle line [d]iagnostics' })
